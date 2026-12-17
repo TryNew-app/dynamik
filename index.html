@@ -107,7 +107,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #e8a317;outline-off
 </div>
 <div class="balken"><i id="balken"></i></div>
 <div class="klein" id="fortschritt"></div>
-<p class="klein">Beste Serie: <span id="zBest">0</span></p>
+<p class="klein">Aktuelle Note: <strong id="zNote">–</strong></p>
 <p class="klein">Groß- und Kleinschreibung ist egal. Alles andere muss genau stimmen. Was du falsch hattest, kommt öfter wieder.</p>
 </aside>
 </div>
@@ -160,7 +160,7 @@ function gabelSVG(r){
 }
 
 const fehlerGewicht=new Map();   // bleibt über Runden, nur im Arbeitsspeicher
-let pool,akt,letzte,wieder,nr,ziel,richtig,falsch,serie,best=0,fehler,geprueft;
+let pool,akt,letzte,wieder,nr,ziel,richtig,falsch,serie,fehler,geprueft;
 const schluessel=a=>a.art.id+"|"+W.indexOf(a.w);
 function neueRunde(){
  const arten=gewaehlt("arten"),st=gewaehlt("stoff");
@@ -220,7 +220,7 @@ function werte(eingabe){
  const m=$("meldung");m.textContent="";
  const b=document.createElement("b"),d=document.createElement("div");d.className="lsg";
  if(ok){
-  richtig++;serie++;best=Math.max(best,serie);
+  richtig++;serie++;
   fehlerGewicht.set(key,Math.max(0,alt-1));
   m.className="meldung ok";b.textContent="Richtig!";
  }else{
@@ -237,9 +237,12 @@ function werte(eingabe){
  $("pruefen").textContent=nr>=ziel?"Ergebnis ansehen":"Weiter";
  stand();
 }
+// Notenschlüssel aus dem Vokabeltest (Mindestpunkte von 24), anteilig umgerechnet
+const NOTEN=[[23,"sehr gut (+)"],[22,"sehr gut"],[21,"sehr gut (–)"],[20,"gut (+)"],[19,"gut"],[18,"gut (–)"],[17,"befriedigend (+)"],[16,"befriedigend"],[15,"befriedigend (–)"],[14,"ausreichend (+)"],[13,"ausreichend"],[12,"ausreichend (–)"],[10,"mangelhaft (+)"],[8,"mangelhaft"],[6,"mangelhaft (–)"],[0,"ungenügend"]];
+function note(r,n){return n?NOTEN.find(x=>r*24>=x[0]*n)[1]:"–"}
 function stand(){
  $("zRichtig").textContent=richtig;$("zFalsch").textContent=falsch;
- $("zSerie").textContent=serie;$("zBest").textContent=best;
+ $("zSerie").textContent=serie;$("zNote").textContent=note(richtig,nr);
  $("balken").style.width=isFinite(ziel)?(100*nr/ziel)+"%":"0";
  $("fortschritt").textContent=!pool.length?"":isFinite(ziel)?nr+" von "+ziel+" Aufgaben geschafft":nr+" Aufgaben geschafft";
 }
