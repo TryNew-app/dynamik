@@ -209,10 +209,10 @@ function zeigeFrage(){
 const norm=s=>s.normalize("NFC").toLocaleLowerCase("de").trim().replace(/\s+/g," ").replace(/\s*\/\s*/g,"/");
 function loesungen(a){return a.art.nach==="abk"?[a.w.abk]:a.w[a.art.nach]}
 function loesungText(a){
- if(a.art.nach==="it"&&a.w.gabel==="ab")return "decrescendo oder diminuendo";
+ if(a.art.nach==="it"&&a.w.gabel==="ab")return "decrescendo / diminuendo";
  return loesungen(a)[0];
 }
-function frageText(a){return a.art.von==="z"?(a.w.abk||(a.w.gabel==="auf"?"Gabel <":"Gabel >")):$("frage").textContent}
+function frageText(a){if(a.art.von==="it"&&a.w.gabel==="ab")return "decrescendo / diminuendo";return a.art.von==="z"?(a.w.abk||(a.w.gabel==="auf"?"Gabel <":"Gabel >")):$("frage").textContent}
 function werte(eingabe){
  geprueft=true;nr++;
  if(nr===1)document.querySelector("details").open=false;
