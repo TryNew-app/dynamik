@@ -38,6 +38,7 @@ legend{padding:0 0 6px;font-size:.9rem;color:var(--grau);font-weight:600}
 input[type=text]{width:min(620px,100%);font:inherit;font-size:1.4rem;text-align:center;padding:12px;border:2px solid var(--blau);border-radius:12px;background:#fff;color:var(--text)}
 input[type=text]:focus{outline:3px solid #e8a317;outline-offset:2px}
 input[type=text][readonly]{background:var(--bg);border-color:var(--rand)}
+.sprache{font-weight:800;color:#c0392b}
 .knoepfe{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 button{font:inherit;font-weight:600;min-height:50px;padding:10px 24px;border-radius:12px;border:2px solid var(--blau);background:#fff;color:var(--blau);cursor:pointer;touch-action:manipulation}
 button.haupt{background:var(--blau);color:#fff}
@@ -136,7 +137,7 @@ const ARTEN=[
 ];
 const STOFF=[{id:"stufen",name:"ppp bis fff"},{id:"gabeln",name:"die beiden Gabeln"}];
 const LAENGEN=[{id:"10",name:"10"},{id:"20",name:"20"},{id:"endlos",name:"ohne Ende"}];
-const AUFTRAG={it:"Schreibe es auf Italienisch:",de:"Schreibe es auf Deutsch:",abk:"Schreibe die Abkürzung:"};
+const AUFTRAG={it:'Schreibe es auf <b class="sprache">Italienisch</b>:',de:'Schreibe es auf <b class="sprache">Deutsch</b>:',abk:"Schreibe die Abkürzung:"};
 const $=id=>document.getElementById(id);
 
 const h=new URLSearchParams(location.hash.slice(1));
@@ -160,7 +161,7 @@ function gabelSVG(r){
 }
 
 const fehlerGewicht=new Map();   // bleibt über Runden, nur im Arbeitsspeicher
-let pool,akt,letzte,wieder,nr,ziel,richtig,falsch,serie,fehler,geprueft;
+let pool,akt,letzte,wieder,nr,ziel,richtig,falsch,serie,fehler,geprueft,gewarnt;
 const schluessel=a=>a.art.id+"|"+W.indexOf(a.w);
 function neueRunde(){
  const arten=gewaehlt("arten"),st=gewaehlt("stoff");
@@ -190,7 +191,7 @@ function waehle(){
  return k[k.length-1];
 }
 function naechste(){
- akt=waehle();letzte=akt;geprueft=false;
+ akt=waehle();letzte=akt;geprueft=false;gewarnt=false;
  $("antwort").value="";$("antwort").readOnly=false;
  $("pruefen").textContent="Prüfen";$("weissnicht").hidden=false;
  $("meldung").className="meldung";$("meldung").textContent="";
@@ -199,7 +200,7 @@ function naechste(){
 function zeigeFrage(){
  const {art,w}=akt,f=$("frage");
  $("art").textContent=art.name;
- $("auftrag").textContent=AUFTRAG[art.nach];
+ $("auftrag").innerHTML=AUFTRAG[art.nach];
  if(art.von==="z"){
   if(w.gabel)f.innerHTML=gabelSVG(w.gabel);
   else{f.innerHTML="<span></span>";const s=f.firstChild;
@@ -261,6 +262,14 @@ $("form").addEventListener("submit",e=>{
  }
  const v=$("antwort").value;
  if(!v.trim()){$("meldung").className="meldung info";$("meldung").textContent="Schreibe zuerst eine Antwort.";$("antwort").focus({preventScroll:true});return}
+ const andere={it:"de",de:"it"}[akt.art.nach];
+ if(andere&&!gewarnt&&akt.w[andere].some(l=>norm(l)===norm(v))){
+  gewarnt=true;
+  const n={it:"Italienisch",de:"Deutsch"},m=$("meldung");
+  m.className="meldung info";
+  m.textContent="Das ist "+n[andere]+". Gefragt ist das "+(andere==="it"?"deutsche":"italienische")+" Wort. Versuch es noch einmal!";
+  $("antwort").focus({preventScroll:true});$("antwort").select();return;
+ }
  werte(v);$("antwort").focus({preventScroll:true});
 });
 $("antwort").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.repeat)e.preventDefault()});
